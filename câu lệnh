@@ -1,0 +1,9 @@
+-Chạy lệnh sau với quyền sudo để bật và cho phép Docker tự khởi động cùng hệ thống:
+sudo systemctl enable --now docker
+-Kiểm tra lại trạng thái dịch vụ:+
+  sudo systemctl status docker
+-Thêm user nngo vào group docker:
+sudo usermod -aG docker nngoư
+-Cập nhật lại quyền nhóm ngay lập tức (không cần restart máy):
+newgrp docker
+docker version
