@@ -7,3 +7,5 @@ sudo usermod -aG docker nngoư
 -Cập nhật lại quyền nhóm ngay lập tức (không cần restart máy):
 newgrp docker
 docker version
+-cai dat cong cu docker compose
+sudo apt update && sudo apt install -y docker-compose-plugin
