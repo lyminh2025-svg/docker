@@ -1,0 +1,13 @@
+vd CONTAINER ID   IMAGE                                     COMMAND                  CREATED        STATUS                   PORTS                                         NAMES
+f309b2610007   solar-terms-weather-solar-terms-weather   "/app/server -config…"   5 hours ago    Up 5 hours (unhealthy)   0.0.0.0:1234->1234/tcp, [::]:1234->1234/tcp   solar-terms-weather
+>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+# Dừng và xóa container theo ID hoặc tên
+docker stop f309b2610007
+docker rm -f f309b2610007
+
+# Kiểm tra các volume gắn với container trước khi xóa (nếu container chưa bị xóa hẳn, dùng docker inspect trước khi rm)
+docker volume ls
+docker volume rm <ten_volume_lien_quan>
+
+# Xóa image cũ để buộc build lại sạch từ mã nguồn mới
+docker rmi solar-terms-weather-solar-terms-weather
