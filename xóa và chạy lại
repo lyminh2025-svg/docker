@@ -1,7 +1,7 @@
 vd CONTAINER ID   IMAGE                                     COMMAND                  CREATED        STATUS                   PORTS                                         NAMES
 f309b2610007   solar-terms-weather-solar-terms-weather   "/app/server -config…"   5 hours ago    Up 5 hours (unhealthy)   0.0.0.0:1234->1234/tcp, [::]:1234->1234/tcp   solar-terms-weather
 >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
-# Dừng và xóa container theo ID hoặc tên
+1. Dừng và xóa container, volume và image cũChạy các lệnh sau trên terminal máy chủ Linux:Bash# Dừng và xóa container theo ID hoặc tên
 docker stop f309b2610007
 docker rm -f f309b2610007
 
@@ -11,3 +11,25 @@ docker volume rm <ten_volume_lien_quan>
 
 # Xóa image cũ để buộc build lại sạch từ mã nguồn mới
 docker rmi solar-terms-weather-solar-terms-weather
+Kiểm tra kết quả: Chạy docker ps -a và docker images để xác nhận không còn container solar-terms-weather cũng như image solar-terms-weather-solar-terms-weather.2. Dọn dẹp thư mục dữ liệu liên quan (nếu có bind mount)Nếu dự án có gắn thư mục dữ liệu trên máy host (ví dụ ./data hoặc /opt/solar-terms-weather/data), hãy kiểm tra và xóa dữ liệu cũ trước khi khởi chạy lại:Bash# Di chuyển vào thư mục chứa dự án (thay bằng đường dẫn thực tế của bạn)
+cd /path/to/solar-terms-weather
+
+# Kiểm tra cấu hình volume/bind trong docker-compose.yml nếu có
+ls -la
+rm -rf ./data/*
+Kiểm tra kết quả: Chạy ls -la ./data để xác nhận thư mục dữ liệu đã trống hoặc sạch sẽ trước khi ứng dụng khởi tạo lại.3. Build và chạy lại bản mớiTùy vào cách bạn triển khai dự án (Docker Compose hoặc docker build / docker run), chọn một trong hai cách sau:Cách A: Dùng Docker Compose (khuyến nghị nếu có docker-compose.yml / compose.yaml)Bash# Dừng và xóa stack cũ kèm volume gắn trong compose (nếu cần)
+docker compose down -v
+
+# Build lại không dùng cache và chạy nền
+docker compose build --no-cache
+docker compose up -d
+Kiểm tra kết quả: Chạy docker compose ps và docker compose logs -f --tail=50 để xác nhận container ở trạng thái Up / healthy và không báo lỗi khởi động.Cách B: Dùng docker build và docker run trực tiếpBash# Build image mới từ thư mục mã nguồn
+docker build --no-cache -t solar-terms-weather-solar-terms-weather .
+
+# Chạy container mới trên cổng 1234
+docker run -d \
+  --name solar-terms-weather \
+  --restart unless-stopped \
+  -p 1234:1234 \
+  solar-terms-weather-solar-terms-weather
+Kiểm tra kết quả: Chạy docker ps để thấy container solar-terms-weather đang chạy trên 0.0.0.0:1234->1234/tcp, và kiểm tra curl -I http://localhost:1234 hoặc docker logs -f solar-terms-weather để xác nhận dịch vụ phản hồi bình thường.
